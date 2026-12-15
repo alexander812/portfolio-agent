@@ -22,6 +22,8 @@ Vite открывает [интерфейс на 5173](http://127.0.0.1:5173) и
 
 Конфигурация рассчитана на Ubuntu с Node.js 24 в `/usr/local/bin/node`, systemd и Caddy. Публичный адрес чата — `https://agent.carpeflorem.dev`. Запись `A` для `agent.carpeflorem.dev` должна указывать на VPS. Для выдачи сертификата Caddy и обслуживания HTTPS откройте входящие TCP-порты 80 и 443. Fastify принимает запросы на `127.0.0.1:3100`.
 
+[Скрипт установки](deploy/provision-ubuntu.sh) выполняет установку и сборку на Ubuntu 24.04. Запустите его от `root`, передав полный SHA коммита агента. Скрипт создаёт конфигурацию окружения при её отсутствии. Для запуска с резюме и DeepSeek подготовьте файлы на VPS перед перезапуском службы.
+
 1. Создайте системного пользователя и группу `portfolio-agent` без интерактивного входа. Разместите исходники в `/opt/portfolio-agent`, выполните `npm ci` и `npm run build` от пользователя без прав root. Службе достаточно прав на чтение сборки и зависимостей.
 2. Создайте `/etc/portfolio-agent/agent.env` с правами `0600` и владельцем `root`. Задайте ключ и модели DeepSeek, публичные контакты и абсолютный `RESUME_PATH`. Сам файл резюме должен быть доступен пользователю `portfolio-agent`.
 3. Установите [юнит systemd](deploy/portfolio-agent.service) в `/etc/systemd/system/portfolio-agent.service` и [правило для вложений](deploy/portfolio-agent.conf) в `/etc/tmpfiles.d/portfolio-agent.conf`. После `systemctl daemon-reload` запустите службу `systemctl enable --now portfolio-agent`. `systemd-tmpfiles` очищает файлы вложений старше двух часов при очередном запуске очистки.
