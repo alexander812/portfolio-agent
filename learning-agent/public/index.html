@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Ассистент Александра</title>
+  <link rel="stylesheet" href="/style.css">
+  <!-- Vite заменяет этот импорт ссылкой на собранный JavaScript. -->
+  <script type="module" src="/chat.ts"></script>
+</head>
+<body>
+  <main class="layout">
+    <header>
+      <h1>Ассистент Александра</h1>
+      <p>Оценка задачи по резюме</p>
+    </header>
+
+    <!-- chat.ts показывает этот блок, когда сервер включает готовые примеры в ответ. -->
+    <section class="demo" id="demo" aria-labelledby="demo-title" hidden>
+      <h2 id="demo-title">Учебный режим с готовыми разборами</h2>
+      <div id="examples" class="examples"></div>
+    </section>
+
+    <section class="chat" aria-label="Чат с ассистентом">
+      <div id="messages" class="messages" role="log" aria-label="Переписка"></div>
+
+      <!-- Разбор появляется после оценки задачи. details позволяет раскрыть JSON по запросу. -->
+      <details class="analysis" id="analysis" hidden>
+        <summary>Посмотреть разбор компетенций</summary>
+        <pre id="analysis-data"></pre>
+      </details>
+
+      <div class="composer">
+        <p id="status" class="status" role="status"></p>
+        <!-- Обе формы скрыты до первого ответа. По step клиент выбирает, какую показать. -->
+        <form id="task-form" hidden>
+          <label for="task">Описание задачи</label>
+          <textarea id="task" name="task" rows="3" maxlength="4000" required></textarea>
+          <button type="submit">Отправить задачу</button>
+        </form>
+
+        <form id="details-form" hidden>
+          <div class="inputs">
+            <div>
+              <label for="budget">Бюджет</label>
+              <input id="budget" name="budget" placeholder="Например, 60 000 ₽" maxlength="120" required>
+            </div>
+            <div>
+              <label for="deadline">Сроки</label>
+              <input id="deadline" name="deadline" placeholder="Например, до 15 января" maxlength="120" required>
+            </div>
+          </div>
+          <button type="submit">Отправить бюджет и сроки</button>
+        </form>
+
+        <!-- После завершения эта кнопка открывает новый диалог через startChat. -->
+        <button type="button" id="new-chat" hidden>Начать новую задачу</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

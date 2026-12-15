@@ -1,0 +1,40 @@
+{
+  "name": "order-agent-gpt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,client \"npm:dev:api\" \"npm:dev:client\"",
+    "dev:api": "node --watch --env-file-if-exists=.env src/server.ts",
+    "dev:client": "vite",
+    "build": "npm run build:api && npm run build:client",
+    "build:api": "tsc -p tsconfig.server.json",
+    "build:client": "tsc -p tsconfig.client.json && vite build",
+    "start": "node --enable-source-maps --env-file-if-exists=.env dist/server/server.js",
+    "check": "tsc --noEmit && tsc -p tsconfig.client.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@langchain/core": "^1.5.3",
+    "@langchain/langgraph": "^1.7.7",
+    "effector": "^23.5.2",
+    "effector-react": "^23.3.0",
+    "fastify": "^5.12.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

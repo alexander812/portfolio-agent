@@ -1,0 +1,26 @@
+[Unit]
+Description=Portfolio chat assistant
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=portfolio-agent
+Group=portfolio-agent
+WorkingDirectory=/opt/portfolio-agent
+Environment=NODE_ENV=production
+Environment=TRUST_LOCAL_PROXY=1
+Environment=ATTACHMENT_DIRECTORY=/var/lib/portfolio-agent/chat-attachments
+EnvironmentFile=/etc/portfolio-agent/agent.env
+ExecStart=/usr/local/bin/node --enable-source-maps dist/server/server.js
+Restart=on-failure
+RestartSec=3s
+StateDirectory=portfolio-agent
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

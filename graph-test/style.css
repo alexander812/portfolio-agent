@@ -1,0 +1,46 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #18322a;
+  background: #eef1eb;
+  --muted: #50635a;
+  --line: #d9e2da;
+  --accent: #18543e;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.layout { max-width: 52rem; margin: 0 auto; padding: clamp(.75rem, 5vw, 4.5rem) clamp(.55rem, 4vw, 2rem); }
+input:focus-visible, button:focus-visible { outline: 2px solid #187358; outline-offset: 3px; }
+
+.graph-test { background: #fff; border: 1px solid var(--line); border-radius: 1.2rem; box-shadow: 0 16px 48px #18322a12; }
+.graph-test header, .graph-test-body { padding: clamp(1rem, 4vw, 1.8rem); }
+.graph-test header { border-bottom: 1px solid var(--line); }
+.graph-test h1 { margin: 0 0 .4rem; font-size: clamp(1.5rem, 4vw, 2.15rem); letter-spacing: -.035em; }
+.graph-test header p { margin: 0; color: var(--muted); }
+.graph-test-body label { display: block; margin-bottom: .4rem; font-weight: 650; }
+.graph-test-input-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; }
+.graph-test-input-row input { width: 100%; padding: .65rem; border: 1px solid var(--line); border-radius: .6rem; color: inherit; font: inherit; }
+.graph-test-input-row button {
+  padding: .65rem .9rem;
+  border: 0;
+  border-radius: .6rem;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+.graph-test-input-row button:disabled { opacity: .65; cursor: default; }
+
+/* Цвет показывает, что первый шаг уже пройден и второй доступен. */
+.graph-test-route { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: .45rem; margin-top: 1.4rem; }
+.graph-test-start, .graph-test-node { border: 1px solid var(--line); border-radius: .65rem; padding: .6rem clamp(.35rem, 2vw, .85rem); font: .85rem ui-monospace, monospace; }
+.graph-test-start { background: #f1f4ef; }
+.graph-test-node { color: var(--muted); }
+.graph-test-edge { display: flex; flex-direction: column; align-items: stretch; color: var(--muted); text-align: center; font-size: .76rem; }
+.graph-test-edge span { display: flex; align-items: center; line-height: .9; font-size: 1.15rem; }
+.graph-test-edge span::before { content: ''; flex: 1; border-top: 1px dashed currentColor; }
+.graph-test-route[data-active='true'] .graph-test-edge { color: var(--accent); }
+.graph-test-route[data-active='true'] .graph-test-edge span::before { border-top-style: solid; }
+.graph-test-route[data-active='true'] .graph-test-node { color: var(--accent); background: #dceee3; border-color: #a8ccb6; }
+.graph-test-status { margin: 1rem 0 .5rem; }
+.graph-test-result { margin: 0; padding: .8rem; background: #f1f4ef; border-radius: .55rem; white-space: pre-wrap; overflow-wrap: anywhere; }

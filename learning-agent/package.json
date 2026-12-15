@@ -1,0 +1,11 @@
+{
+  "name": "learning-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "build": "npm run check && vite build public --outDir ../dist/client --emptyOutDir",
+    "demo": "npm run build && node server.ts --demo",
+    "start": "npm run build && node --env-file-if-exists=../.env --env-file-if-exists=.env server.ts"
+  }
+}

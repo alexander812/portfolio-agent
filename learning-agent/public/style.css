@@ -1,0 +1,62 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  background: #f4f4ed;
+  color: #162820;
+  --ink: #162820;
+  --muted: #536459;
+  --line: #d6ded6;
+  --accent: #175941;
+}
+
+* { box-sizing: border-box; }
+/* Формы используют display: grid. Атрибут hidden должен скрывать их при смене шага. */
+[hidden] { display: none !important; }
+body { margin: 0; }
+
+.layout {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 5vw, 4rem) clamp(0.8rem, 4vw, 2rem);
+}
+
+header { margin: 0 0 1.5rem; }
+h1 { font-size: clamp(1.75rem, 5vw, 3rem); letter-spacing: -0.045em; line-height: 1.1; margin: 0; }
+header p { margin: 0.6rem 0 0; color: var(--muted); }
+
+.demo, .chat { border: 1px solid var(--line); border-radius: 1rem; }
+.demo { margin-bottom: 0.9rem; padding: 1rem; background: #e9eee6; }
+.demo h2 { font-size: 0.9rem; margin: 0 0 0.65rem; }
+.examples { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.examples button { font-size: 0.83rem; text-align: left; color: var(--ink); background: #fff; border: 1px solid var(--line); }
+
+.chat { background: #fff; box-shadow: 0 0.5rem 2.5rem #1628200c; }
+/* Прокрутка ограничена историей. Форма ввода остаётся под ней по мере роста переписки. */
+.messages { display: grid; gap: 0.8rem; padding: 1.2rem; max-height: 56vh; overflow: auto; }
+.message { max-width: min(100%, 36rem); width: fit-content; background: #eff3ee; padding: 0.8rem 0.95rem; border-radius: 0 0.85rem 0.85rem; }
+.message.visitor { justify-self: end; background: #e0eee4; border-radius: 0.85rem 0 0.85rem 0.85rem; }
+.message span { color: var(--muted); font-size: 0.75rem; font-weight: 650; }
+.message p { margin: 0.35rem 0 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.analysis { margin: 0 1.2rem 1rem; border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.65rem 0.8rem; }
+.analysis summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
+.analysis pre { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.8rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.composer { border-top: 1px solid var(--line); padding: 1.2rem; }
+.status { margin: 0 0 0.8rem; color: var(--muted); font-size: 0.9rem; }
+.status:empty { display: none; }
+form { display: grid; gap: 0.6rem; }
+label { display: block; font-weight: 650; font-size: 0.9rem; }
+textarea, input, button { font: inherit; border-radius: 0.5rem; }
+textarea, input { display: block; width: 100%; color: var(--ink); padding: 0.65rem 0.7rem; border: 1px solid var(--line); }
+textarea { resize: vertical; }
+button { justify-self: start; cursor: pointer; background: var(--accent); color: #fff; padding: 0.6rem 0.8rem; border: 1px solid transparent; }
+button:disabled { cursor: wait; opacity: 0.65; }
+:focus-visible { outline: 2px solid #1d7958; outline-offset: 3px; }
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.inputs input { margin-top: 0.35rem; }
+
+/* На узком экране бюджет и сроки располагаются друг под другом. */
+@media (max-width: 34rem) {
+  .inputs { grid-template-columns: 1fr; }
+  .messages, .composer { padding: 0.9rem; }
+}

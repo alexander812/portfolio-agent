@@ -1,0 +1,104 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #18322a;
+  background: #eef1eb;
+  font-synthesis: none;
+  --muted: #50635a;
+  --line: #d9e2da;
+  --accent: #18543e;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .62; }
+button:focus-visible, textarea:focus-visible { outline: 2px solid #187358; outline-offset: 3px; }
+.layout { max-width: 52rem; margin: 0 auto; padding: clamp(.75rem, 5vw, 4.5rem) clamp(.55rem, 4vw, 2rem); }
+
+.chat { overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 1.2rem; box-shadow: 0 16px 48px #18322a12; }
+.chat-header { display: flex; gap: 1rem; align-items: center; justify-content: space-between; background: #f8faf5; padding: clamp(1rem, 4vw, 1.8rem); border-bottom: 1px solid var(--line); }
+.chat-header h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2.1rem); line-height: 1.15; letter-spacing: -.035em; }
+.chat-header p { margin: .45rem 0 0; color: var(--muted); font-size: .92rem; }
+.languages { display: flex; border-radius: .55rem; border: 1px solid var(--line); padding: .15rem; background: #fff; }
+.languages button { padding: .35rem .45rem; border: 0; border-radius: .32rem; color: var(--muted); background: transparent; font-size: .78rem; }
+.languages button[aria-pressed=true] { background: #dfede3; color: var(--accent); font-weight: 650; }
+
+/* Прокручивается история чата. Форма ввода остаётся под ней. */
+.messages { min-height: 14rem; max-height: 52vh; overflow: auto; display: flex; flex-direction: column; gap: 1.1rem; padding: clamp(.9rem, 4vw, 1.6rem); }
+.message { align-self: flex-start; width: fit-content; max-width: min(92%, 38rem); }
+.message.visitor { align-self: flex-end; }
+.sender { color: var(--muted); margin: 0 0 .35rem .3rem; font-size: .76rem; font-weight: 650; }
+.visitor .sender { text-align: right; margin-right: .3rem; }
+.bubble { margin: 0; padding: .7rem .95rem; background: #edf3ec; border-radius: .25rem 1rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.visitor .bubble { background: #dceee3; border-radius: 1rem .25rem 1rem 1rem; }
+.message-file { font-size: .88rem; font-weight: 600; }
+.message-file:not(:first-child) { margin-top: .5rem; }
+.message-links { margin: .4rem 0 0; padding-left: 1.15rem; }
+.message-links a { color: var(--accent); text-underline-offset: .15em; }
+.typing { display: flex; align-items: center; gap: .55rem; margin: 0; color: var(--muted); font-size: .88rem; }
+.typing-dots { display: inline-flex; gap: .24rem; }
+.typing-dots i { width: .32rem; height: .32rem; border-radius: 50%; background: currentColor; animation: typing-dot 1.2s ease-in-out infinite; }
+.typing-dots i:nth-child(2) { animation-delay: .16s; }
+.typing-dots i:nth-child(3) { animation-delay: .32s; }
+
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: .46; transform: translateY(0); }
+  28% { opacity: 1; transform: translateY(-.22rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots i { animation: none; }
+}
+
+.entry { padding: clamp(.9rem, 4vw, 1.5rem); border-top: 1px solid var(--line); }
+.actions { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .9rem; }
+.actions button { background: #fff; color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: .42rem .8rem; font-size: .86rem; }
+.actions button:not(:disabled):hover { background: #edf3ec; }
+.status { color: var(--muted); font-size: .88rem; margin: 0 0 .75rem; }
+.status:empty { display: none; }
+.status.error { color: #9a2e32; }
+.composer { display: grid; gap: .65rem; }
+.composer textarea { width: 100%; min-height: 3.1rem; resize: vertical; border: 1px solid var(--line); border-radius: .65rem; padding: .7rem; color: inherit; background: #fff; }
+.composer-tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.attach { color: var(--accent); background: #fff; border: 1px solid var(--line); border-radius: .65rem; padding: .55rem .75rem; font-size: .86rem; }
+.attach:not(:disabled):hover { background: #edf3ec; }
+.attachment { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .42rem .65rem; background: #f8faf5; border-radius: .65rem; font-size: .88rem; }
+.attachment span { min-width: 0; overflow-wrap: anywhere; }
+.attachment button { flex-shrink: 0; }
+.composer .status { margin: 0; }
+.primary { background: var(--accent); color: #fff; border: 1px solid transparent; border-radius: .65rem; padding: .66rem .95rem; font-weight: 600; }
+.primary:not(:disabled):hover { background: #10422f; }
+
+@media (max-width: 35rem) {
+  .messages { min-height: 12rem; }
+  .chat-header { align-items: flex-start; }
+}
+
+:root[data-embed=portfolio] {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f0ecff;
+  background: #11141e;
+  --muted: #c0b9d1;
+  --line: #393248;
+  --accent: #cbb8ff;
+}
+
+[data-embed=portfolio] .layout { max-width: none; height: 100dvh; padding: 0; }
+[data-embed=portfolio] .chat { display: flex; flex-direction: column; height: 100%; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+[data-embed=portfolio] .chat-header { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+[data-embed=portfolio] .chat-header .languages { display: none; }
+[data-embed=portfolio] .messages { flex: 1 1 auto; min-height: 0; max-height: none; padding: clamp(.85rem, 3vw, 1.25rem); overscroll-behavior: contain; }
+[data-embed=portfolio] .message { flex: 0 0 auto; }
+[data-embed=portfolio] .bubble { background: #242135; }
+[data-embed=portfolio] .visitor .bubble { background: #33284d; }
+[data-embed=portfolio] .entry { flex-shrink: 0; padding: clamp(.75rem, 3vw, 1.15rem); }
+[data-embed=portfolio] .actions { margin-bottom: .65rem; }
+[data-embed=portfolio] :is(.actions button, .attach, .attachment, .composer textarea) { background: #191824; }
+[data-embed=portfolio] :is(.actions button, .attach):not(:disabled):hover { background: #302747; }
+[data-embed=portfolio] .composer textarea { resize: none; }
+[data-embed=portfolio] .primary { color: #171123; }
+[data-embed=portfolio] .primary:not(:disabled):hover { background: #e3d8ff; }
+[data-embed=portfolio] .status.error { color: #ffabb7; }
+[data-embed=portfolio] :is(button, textarea, a):focus-visible { outline: 2px solid #cbb8ff; outline-offset: 2px; }
