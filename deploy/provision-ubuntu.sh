@@ -2,7 +2,11 @@
 set -euo pipefail
 
 test "$(id -u)" -eq 0
-test "$( . /etc/os-release && printf '%s:%s' "$ID" "$VERSION_ID" )" = ubuntu:24.04
+os_version="$( . /etc/os-release && printf '%s:%s' "$ID" "$VERSION_ID" )"
+case "$os_version" in
+  ubuntu:24.04|debian:13) ;;
+  *) printf 'Unsupported server OS: %s\n' "$os_version" >&2; exit 1 ;;
+esac
 
 app_revision="${1:?Provide the full Git commit SHA to deploy.}"
 [[ "$app_revision" =~ ^[0-9a-f]{40}$ ]]
