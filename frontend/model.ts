@@ -21,6 +21,11 @@ export const $session = createStore<ChatView | null>(null)
   .on(loadChatFx.doneData, (_, chat) => chat)
   .on(sendChatFx.doneData, (_, chat) => chat);
 
+// Восстановленная история уже прочитана. Анимируем последний ответ на новую реплику.
+export const $latestReplyIndex = createStore(-1)
+  .on(sendChatFx.doneData, (_, chat) => chat.messages.findLastIndex(message => message.role === 'agent'))
+  .reset(loadChatFx, sendChatFx);
+
 // Пока идёт запрос, клиент показывает свою реплику. После ответа её заменяет серверная история.
 export const $pendingMessage = createStore<Message | null>(null)
   .on(sendChatFx, (_, { text, attachment }) => ({
