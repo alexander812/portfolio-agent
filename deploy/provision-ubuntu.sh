@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 022
 
 test "$(id -u)" -eq 0
 os_version="$( . /etc/os-release && printf '%s:%s' "$ID" "$VERSION_ID" )"
@@ -71,13 +72,15 @@ fi
 ln -sfn "$release" /opt/portfolio-agent
 
 if [ ! -e /etc/portfolio-agent/agent.env ]; then
-  umask 077
-  cat >/etc/portfolio-agent/agent.env <<'ENV'
+  (
+    umask 077
+    cat >/etc/portfolio-agent/agent.env <<'ENV'
 PORT=3100
 RESUME_PATH=/etc/portfolio-agent/resume.md
 ALEXANDER_EMAIL=a.s.smirnoff@gmail.com
 ALEXANDER_TELEGRAM=https://t.me/cflorum_portfolio_bot
 ENV
+  )
 fi
 install -m 0644 "$release/deploy/portfolio-agent.service" /etc/systemd/system/portfolio-agent.service
 install -m 0644 "$release/deploy/portfolio-agent.conf" /etc/tmpfiles.d/portfolio-agent.conf
