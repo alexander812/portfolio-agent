@@ -66,6 +66,8 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid #187358; outli
 .attachment { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .42rem .65rem; background: #f8faf5; border-radius: .65rem; font-size: .88rem; }
 .attachment span { min-width: 0; overflow-wrap: anywhere; }
 .attachment button { flex-shrink: 0; }
+.attachment-delivery { display: flex; align-items: flex-start; gap: .55rem; font-size: .82rem; }
+.attachment-delivery input { flex-shrink: 0; margin-top: .2em; }
 .composer .status { margin: 0; }
 .primary { background: var(--accent); color: #fff; border: 1px solid transparent; border-radius: .65rem; padding: .66rem .95rem; font-weight: 600; }
 .primary:not(:disabled):hover { background: #10422f; }

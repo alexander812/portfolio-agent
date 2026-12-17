@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useUnit } from 'effector-react';
 import { copy, quickReplies } from '../src/chat/copy.ts';
-import { MAX_ATTACHMENT_SIZE, MAX_MESSAGE_LENGTH } from '../src/chat/types.ts';
+import { ATTACHMENT_ACCEPT, attachmentProblem } from '../src/chat/file-policy.ts';
+import { MAX_MESSAGE_LENGTH } from '../src/chat/types.ts';
 import type { Message } from '../src/chat/types.ts';
 import {
   $attachment, $busy, $draft, $error, $lang, $pendingMessage, $session,
@@ -15,6 +16,8 @@ const ui = {
     language: 'Язык интерфейса', message: 'Сообщение', placeholder: 'Напишите сообщение…',
     send: 'Отправить', waiting: 'Ассистент пишет ответ…', opening: 'Загружаем чат…',
     attach: 'Прикрепить файл', remove: 'Удалить вложение', file: 'Файл', describe: 'Опишите задачу текстом…',
+    telegramConsent: 'Передать файл Александру в Telegram. Если отправка не удастся, файл сохранится на сервере.',
+    telegram: 'Передано Александру в Telegram', stored: 'Сохранено на сервере чата',
     retry: 'Открыть чат', error: 'Не удалось связаться с сервером. Попробуйте ещё раз.',
     actions: 'Быстрые действия',
   },
@@ -24,19 +27,24 @@ const ui = {
     language: 'Interface language', message: 'Message', placeholder: 'Write a message…',
     send: 'Send', waiting: 'The assistant is writing a reply…', opening: 'Loading the chat…',
     attach: 'Attach a file', remove: 'Remove attachment', file: 'File', describe: 'Describe the task in the chat…',
+    telegramConsent: 'Send the file to Alexander in Telegram. If delivery fails, the file will be stored on the server.',
+    telegram: 'Sent to Alexander in Telegram', stored: 'Stored on the chat server',
     retry: 'Open chat', error: 'The server could not be reached. Please try again.',
     actions: 'Quick actions',
   },
 } as const;
 
 /** Показывает реплику, имя вложения и публичные ссылки из ответа ассистента. */
-function ChatMessage({ message, sender, file }: { message: Message; sender: string; file: string }) {
+function ChatMessage({ message, sender, labels }: { message: Message; sender: string; labels: (typeof ui)[keyof typeof ui] }) {
   return (
     <article className={'message ' + message.role}>
       <p className="sender">{sender}</p>
       <div className="bubble">
         {message.text && <div>{message.text}</div>}
-        {message.attachment && <div className="message-file">{file} · {message.attachment.name}</div>}
+        {message.attachment && <div className="message-file">
+          {labels.file} · {message.attachment.name}
+          {message.attachment.delivery && <div>{labels[message.attachment.delivery]}</div>}
+        </div>}
         {message.links && (
           <ul className="message-links">
             {message.links.map(link => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}
@@ -57,6 +65,7 @@ export function Chat() {
   const log = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<'attachmentTooLarge' | 'invalidAttachment' | null>(null);
+  const [sendToTelegram, setSendToTelegram] = useState(false);
   const text = ui[lang];
   const isIntro = Boolean(session && !session.messages.some(message => message.role === 'visitor'));
   const disabled = !session || busy || Boolean(error?.expired);
@@ -92,9 +101,9 @@ export function Chat() {
       <div ref={log} className="messages" role="log" aria-label={text.chat}>
         {session?.messages.map((message, index) => (
           <ChatMessage key={message.at + '-' + index} message={isIntro && index === 0 ? { ...message, text: copy[lang].greeting } : message}
-            sender={message.role === 'agent' ? text.assistant : text.you} file={text.file} />
+            sender={message.role === 'agent' ? text.assistant : text.you} labels={text} />
         ))}
-        {pending && <ChatMessage message={pending} sender={text.you} file={text.file} />}
+        {pending && <ChatMessage message={pending} sender={text.you} labels={text} />}
         {pending && (
           <p className="typing">
             <span className="typing-dots" aria-hidden="true"><i /><i /><i /></span>
@@ -125,7 +134,8 @@ export function Chat() {
           <form className="composer" onSubmit={event => {
             event.preventDefault();
             setFileError(null);
-            send({ text: draft, attachment: attachment ?? undefined, clearDraft: true });
+            send({ text: draft, attachment: attachment ?? undefined, clearDraft: true,
+              sendToTelegram: Boolean(attachment && session?.telegramAttachments && sendToTelegram) });
           }}>
             <textarea aria-label={text.message} rows={2} maxLength={MAX_MESSAGE_LENGTH}
               placeholder={attachment ? text.describe : text.placeholder} value={draft} disabled={disabled}
@@ -138,15 +148,17 @@ export function Chat() {
                 }
               }} />
             <div className="composer-tools">
-              <input ref={picker} type="file" hidden disabled={disabled} onChange={event => {
+              <input ref={picker} type="file" accept={ATTACHMENT_ACCEPT} hidden disabled={disabled} onChange={event => {
                 const file = event.currentTarget.files?.[0];
                 event.currentTarget.value = '';
                 if (!file) return;
-                if (!file.size || file.size > MAX_ATTACHMENT_SIZE) {
-                  setFileError(file.size ? 'attachmentTooLarge' : 'invalidAttachment');
+                const problem = attachmentProblem(file.name, file.type, file.size);
+                if (problem) {
+                  setFileError(problem);
                   return;
                 }
                 setFileError(null);
+                setSendToTelegram(false);
                 changeAttachment(file);
               }} />
               <button type="button" className="attach" disabled={disabled} onClick={() => picker.current?.click()}>{text.attach}</button>
@@ -159,8 +171,15 @@ export function Chat() {
                 <button type="button" className="attach" disabled={disabled} onClick={() => {
                   changeAttachment(null);
                   setFileError(null);
+                  setSendToTelegram(false);
                 }}>{text.remove}</button>
               </div>
+            )}
+            {attachment && session?.telegramAttachments && (
+              <label className="attachment-delivery">
+                <input type="checkbox" checked={sendToTelegram} disabled={disabled} onChange={event => setSendToTelegram(event.target.checked)} />
+                {text.telegramConsent}
+              </label>
             )}
           </form>
         )}

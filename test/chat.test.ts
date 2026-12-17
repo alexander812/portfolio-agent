@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { copy, quickReplies } from '../src/chat/copy.ts';
+import { MAX_PHOTO_SIZE } from '../src/chat/file-policy.ts';
 import { createLLM } from '../src/chat/llm.ts';
 import { createSession } from '../src/chat/session.ts';
 import { MAX_ATTACHMENT_SIZE } from '../src/chat/types.ts';
@@ -218,17 +219,18 @@ test('загрузка хранит файл целиком, просит опи
 
   try {
     const chat = await openChat(app);
-    const file = new File(['secret contents'], 'project-brief.txt');
+    const pdf = '%PDF-1.7\nsecret contents';
+    const file = new File([pdf], 'project-brief.pdf', { type: 'application/pdf' });
     const plain = await upload(chat.cookie, file);
     assert.equal(plain.statusCode, 200);
     const received = plain.json<ChatView>();
     assert.equal(answer(received), copy.ru.describeAttachment);
     assert.equal(received.branch, 'job');
-    assert.deepEqual(received.messages.at(-2)?.attachment, { name: 'project-brief.txt' });
+    assert.deepEqual(received.messages.at(-2)?.attachment, { name: 'project-brief.pdf' });
     assert.equal(requests.length, 0);
     const [folder] = await readdir(directory);
     const [storedFile] = await readdir(join(directory, folder));
-    assert.equal(await readFile(join(directory, folder, storedFile), 'utf8'), 'secret contents');
+    assert.equal(await readFile(join(directory, folder, storedFile), 'utf8'), pdf);
 
     const caption = 'Нужно разработать сайт';
     const described = await upload(chat.cookie, file, caption);
@@ -237,8 +239,10 @@ test('загрузка хранит файл целиком, просит опи
     assert.deepEqual(JSON.parse(JSON.parse(requests[1]).messages[1].content), { task: caption });
     assert.equal(requests.length, 2);
     assert.ok(requests.every(body => !/project-brief|secret contents/u.test(body)));
-    assert.equal((await upload(chat.cookie, new File([], 'empty.txt'))).statusCode, 400);
-    assert.equal((await upload(chat.cookie, new File([new Uint8Array(MAX_ATTACHMENT_SIZE + 1)], 'big.bin'))).statusCode, 413);
+    assert.equal((await upload(chat.cookie, new File([], 'empty.pdf'))).statusCode, 400);
+    assert.equal((await upload(chat.cookie, new File(['not a PDF'], 'fake.pdf', { type: 'application/pdf' }))).statusCode, 400);
+    assert.equal((await upload(chat.cookie, new File([new Uint8Array(MAX_ATTACHMENT_SIZE + 1)], 'big.pdf'))).statusCode, 413);
+    assert.equal((await upload(chat.cookie, new File([new Uint8Array(MAX_PHOTO_SIZE + 1)], 'big.png'))).statusCode, 413);
     assert.equal((await readdir(join(directory, folder))).length, 2);
   } finally {
     await app.close();

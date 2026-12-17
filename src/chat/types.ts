@@ -2,7 +2,7 @@ export type Lang = 'ru' | 'en';
 export type ActiveBranch = 'questions' | 'job' | 'contacts';
 export type Branch = 'router' | ActiveBranch | 'closing';
 
-export type MessageAttachment = { name: string };
+export type MessageAttachment = { name: string; delivery?: 'telegram' | 'stored' };
 export type MessageLink = { label: string; href: string };
 export type PublicContacts = { email?: string; telegram?: string };
 export type Message = {
@@ -45,8 +45,9 @@ export type ChatView = {
   messages: Message[];
   quickReplies: QuickReply[];
   closed: boolean;
+  telegramAttachments?: boolean;
 };
 
 export const MAX_MESSAGE_LENGTH = 4000;
-export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;
+export { MAX_ATTACHMENT_SIZE } from './file-policy.ts';
 export const MAX_UNCLEAR_TURNS = 2;

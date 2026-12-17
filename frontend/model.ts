@@ -1,9 +1,10 @@
 import { combine, createEffect, createEvent, createStore, sample } from 'effector';
-import { MAX_ATTACHMENT_SIZE, MAX_MESSAGE_LENGTH } from '../src/chat/types.ts';
+import { attachmentProblem } from '../src/chat/file-policy.ts';
+import { MAX_MESSAGE_LENGTH } from '../src/chat/types.ts';
 import type { ChatView, Lang, Message } from '../src/chat/types.ts';
 import { ChatRequestError, loadChat, sendChat } from './api.ts';
 
-type Send = { text: string; clearDraft: boolean; attachment?: File };
+type Send = { text: string; clearDraft: boolean; attachment?: File; sendToTelegram?: boolean };
 
 export const chatOpened = createEvent();
 export const draftChanged = createEvent<string>();
@@ -14,7 +15,7 @@ export const messageRequested = createEvent<Send>();
 const loadChatFx = createEffect(loadChat);
 
 /** Начинает запрос после проверки реплики и вложения. */
-const sendChatFx = createEffect(({ text, attachment }: Send) => sendChat(text, attachment));
+const sendChatFx = createEffect(({ text, attachment, sendToTelegram }: Send) => sendChat(text, attachment, sendToTelegram));
 
 export const $session = createStore<ChatView | null>(null)
   .on(loadChatFx.doneData, (_, chat) => chat)
@@ -60,7 +61,7 @@ sample({
   source: combine({ session: $session, busy: $busy, error: $error }),
   filter: ({ session, busy, error }, { text, attachment }) => Boolean(session) && !busy && !error?.expired
     && Boolean(text.trim() || attachment) && text.trim().length <= MAX_MESSAGE_LENGTH
-    && (!attachment || (attachment.size > 0 && attachment.size <= MAX_ATTACHMENT_SIZE)),
+    && (!attachment || !attachmentProblem(attachment.name, attachment.type, attachment.size)),
   fn: (_, input) => ({ ...input, text: input.text.trim() }),
   target: sendChatFx,
 });

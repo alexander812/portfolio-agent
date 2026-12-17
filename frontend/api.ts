@@ -25,12 +25,13 @@ export async function loadChat(lang: Lang): Promise<ChatView> {
 }
 
 /** Отправляет одну реплику. Cookie сессии браузер добавляет к запросу того же источника. */
-export async function sendChat(text: string, attachment?: File): Promise<ChatView> {
+export async function sendChat(text: string, attachment?: File, sendToTelegram?: boolean): Promise<ChatView> {
   if (attachment) {
     // Браузер указывает границу частей формы вместе с заголовком Content-Type.
     const form = new FormData();
     form.set('text', text);
     form.set('attachment', attachment);
+    if (sendToTelegram) form.set('sendToTelegram', '1');
     return readChat(await fetch('/api/chat', { method: 'POST', body: form }));
   }
   const result = await fetch('/api/chat', {
