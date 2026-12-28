@@ -103,7 +103,8 @@ button:focus-visible, textarea:focus-visible { outline: 2px solid #187358; outli
 [data-embed=portfolio] .chat {
   overflow: auto;
   padding: var(--terminal-gutter);
-  padding-inline-end: max(var(--terminal-gutter), 2.75rem);
+  /* Оставляем место для кнопки закрытия, которая теперь лежит поверх чата. */
+  padding-inline-end: max(var(--terminal-gutter), 4.25rem);
   overscroll-behavior: contain;
   scrollbar-color: #3a324e transparent;
   background: transparent;
