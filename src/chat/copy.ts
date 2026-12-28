@@ -4,7 +4,7 @@ export const quickReplies: Record<Lang, QuickReply[]> = {
   ru: [
     { branch: 'questions', label: 'Задать вопрос', text: 'хочу задать вопрос' },
     { branch: 'job', label: 'Предложить работу', text: 'хочу предложить работу' },
-    { branch: 'contacts', label: 'Оставить данные', text: 'хочу оставить контакты' },
+    { branch: 'contacts', label: 'Оставить контакты', text: 'хочу оставить контакты' },
   ],
   en: [
     { branch: 'questions', label: 'Ask a question', text: 'I want to ask a question' },

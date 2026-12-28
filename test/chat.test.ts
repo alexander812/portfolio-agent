@@ -63,6 +63,21 @@ function answer(view: ChatView): string {
   return view.messages.at(-1)?.text ?? '';
 }
 
+test('приветствие считается новым только при создании сессии', async () => {
+  const app = buildServer();
+  try {
+    const chat = await openChat(app);
+    assert.equal(chat.initial.newSession, true);
+    const restored = await app.inject({ url: '/api/chat', headers: { cookie: chat.cookie } });
+    assert.equal(restored.statusCode, 200);
+    const view = restored.json<ChatView>();
+    assert.equal(view.newSession, false);
+    assert.deepEqual(view.messages, chat.initial.messages);
+  } finally {
+    await app.close();
+  }
+});
+
 test('обе версии быстрых команд маршрутизируются без LLM, первый язык фиксируется', async () => {
   const app = buildServer({
     callLLM: async () => assert.fail('Маршрут точной команды вызвал LLM'),

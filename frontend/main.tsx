@@ -19,6 +19,11 @@ if (parentOrigin) {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') window.parent.postMessage('portfolio-chat:close', parentOrigin);
   });
+  window.addEventListener('message', event => {
+    if (event.origin === parentOrigin && event.source === window.parent && event.data === 'portfolio-chat:focus') {
+      document.querySelector<HTMLTextAreaElement>('.composer textarea')?.focus({ preventScroll: true });
+    }
+  });
 }
 
 // React монтирует экран, а одно стартовое событие Effector загружает историю.

@@ -123,7 +123,7 @@ export function buildServer({
     const session = existing ? storage.save(existing) : storage.create(request.ip, lang);
     if (!session) return reply.code(429).send({ error: copy[lang].sessions });
     setSessionCookie(request, reply, session.id);
-    return parseToClient(session, telegramAttachments);
+    return { ...parseToClient(session, telegramAttachments), newSession: !existing };
   });
 
   // POST проверяет данные, запускает один ход и публикует результат только после сохранения.

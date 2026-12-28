@@ -45,6 +45,7 @@ export type ChatView = {
   messages: Message[];
   quickReplies: QuickReply[];
   closed: boolean;
+  newSession?: boolean;
   telegramAttachments?: boolean;
 };
 

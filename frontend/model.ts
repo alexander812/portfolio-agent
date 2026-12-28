@@ -21,8 +21,9 @@ export const $session = createStore<ChatView | null>(null)
   .on(loadChatFx.doneData, (_, chat) => chat)
   .on(sendChatFx.doneData, (_, chat) => chat);
 
-// Восстановленная история уже прочитана. Анимируем последний ответ на новую реплику.
+// Восстановление сессии не запускает печать. Анимация нужна для нового приветствия и ответа.
 export const $latestReplyIndex = createStore(-1)
+  .on(loadChatFx.doneData, (_, chat) => chat.newSession ? 0 : -1)
   .on(sendChatFx.doneData, (_, chat) => chat.messages.findLastIndex(message => message.role === 'agent'))
   .reset(loadChatFx, sendChatFx);
 
