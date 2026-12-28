@@ -14,6 +14,16 @@ app_revision="${1:?Provide the full Git commit SHA to deploy.}"
 exec 9>/run/lock/portfolio-agent-deploy.lock
 flock -n 9
 
+# The netcup image has no localhost entry. Without it Caddy resolves its
+# admin listener through systemd-resolved, which can be restarting during
+# an unattended upgrade; then Caddy exits and does not come back by itself.
+if ! grep -Eq '^[[:space:]]*127\.0\.0\.1[[:space:]].*\blocalhost\b' /etc/hosts; then
+  printf '127.0.0.1 localhost\n' >> /etc/hosts
+fi
+if ! grep -Eq '^[[:space:]]*::1[[:space:]].*\blocalhost\b' /etc/hosts; then
+  printf '::1 localhost ip6-localhost ip6-loopback\n' >> /etc/hosts
+fi
+
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y ca-certificates caddy curl git xz-utils
 
@@ -84,6 +94,8 @@ ENV
 fi
 install -m 0644 "$release/deploy/portfolio-agent.service" /etc/systemd/system/portfolio-agent.service
 install -m 0644 "$release/deploy/portfolio-agent.conf" /etc/tmpfiles.d/portfolio-agent.conf
+install -d -m 0755 /etc/systemd/system/caddy.service.d
+install -m 0644 "$release/deploy/caddy-resilience.conf" /etc/systemd/system/caddy.service.d/10-resilience.conf
 systemd-tmpfiles --create /etc/tmpfiles.d/portfolio-agent.conf
 systemctl daemon-reload
 systemctl enable portfolio-agent

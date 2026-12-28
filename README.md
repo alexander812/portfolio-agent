@@ -29,6 +29,8 @@ Vite открывает [интерфейс на 5173](http://127.0.0.1:5173) и
 3. Установите [юнит systemd](deploy/portfolio-agent.service) в `/etc/systemd/system/portfolio-agent.service` и [правило для вложений](deploy/portfolio-agent.conf) в `/etc/tmpfiles.d/portfolio-agent.conf`. После `systemctl daemon-reload` запустите службу `systemctl enable --now portfolio-agent`. `systemd-tmpfiles` очищает файлы вложений старше двух часов при очередном запуске очистки.
 4. Добавьте [блок Caddy](deploy/Caddyfile) в конфигурацию сервера. Проверьте конфигурацию командой `caddy validate --config /etc/caddy/Caddyfile` и перезагрузите её через `systemctl reload caddy`. Адрес `https://agent.carpeflorem.dev/healthz` должен вернуть `{"status":"ok"}`.
 
+Скрипт также добавляет `localhost` в `/etc/hosts` и устанавливает [systemd drop-in для Caddy](deploy/caddy-resilience.conf). Без этого одновременный перезапуск Caddy и systemd-resolved во время unattended-upgrade может оставить HTTPS выключенным: Caddy не сможет разрешить `localhost` для своего admin-порта. После обновлений сервера проверяйте `systemctl is-active caddy`.
+
 Внешний интерфейс открывается с `?lang=ru` или `?lang=en`. Портфолио добавляет `embed=1`, чтобы использовать цветовую схему и компоновку для диалога. Браузеру нужен HTTPS на обоих поддоменах для cookie сессии.
 
 ## Telegram
